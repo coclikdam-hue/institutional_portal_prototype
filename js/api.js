@@ -90,7 +90,7 @@ const Api = (() => {
       const c = e.credenciales.find(x => x.codigo === codigo);
       if (c) return c;
       const p = Object.values(e.personas).find(x => x.carne === codigo);
-      return p && { codigo, persona: p.id, tipo: 'Carné digital', nombre: `${p.rol} · ${p.programa}`, emitida: '2026-07-15', vence: p.id === 'exalumno' ? '' : '2026-12-18', color: 'verde', rea: '', estado: 'vigente' };
+      return p && { codigo, persona: p.id, tipo: 'Carné digital', nombre: `${p.rol} · ${p.programa}`, emitida: '2026-07-15', vence: p.id === 'exalumno' ? '' : '2027-07-15', color: 'verde', rea: '', estado: 'vigente' };
     },
     vigencia: c => c.estado === 'revocada' ? 'Revocada' : c.vence && dias(c.vence) < 0 ? 'Vencida' : 'Vigente',
 

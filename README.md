@@ -6,7 +6,7 @@ Prototipo funcional del portal de servicios, en HTML, CSS y JavaScript, sin fram
 
 ## Cómo abrirlo
 
-Abre `index.html` con doble clic, o sirve la carpeta con `python -m http.server`. Para que los códigos QR funcionen desde un celular, el sitio debe estar en una dirección a la que ese celular pueda entrar.
+Abre `index.html` con doble clic, o sirve la carpeta con `python -m http.server`. Los códigos QR llevan al [Verificador de Credenciales](https://coclikdam-hue.github.io/credential_verifier_prototype/) publicado, así que se pueden escanear con un celular aunque el portal esté abierto en el computador.
 
 En **Ingresar** se elige un perfil de demostración; no hay contraseñas.
 
@@ -25,7 +25,8 @@ En **Ingresar** se elige un perfil de demostración; no hay contraseñas.
 1. Como estudiante, pide un **Certificado de logros de aprendizaje**.
 2. Entra como administrativo y apruébalo en **Solicitudes**.
 3. Vuelve como estudiante, paga y abre el documento.
-4. Verifica su código en **Verificar una credencial**, en el mismo navegador.
+4. Escanea el QR del documento con el celular: el Verificador de Credenciales lo reconoce.
+5. Para mostrar los datos del titular, escribe allí el código de autorización que aparece en **Credenciales**, dentro del documento.
 
 ## Estructura
 
@@ -34,6 +35,8 @@ index.html
 css/portal.css          estilos y adaptación a móvil
 data/portal-data.js     datos de demostración
 js/api.js               capa de datos: aquí se conectaría el servicio real
+js/huella.js            SHA-256 (igual al del verificador)
+js/sello.js             sello de los documentos nuevos (idéntico en el verificador)
 js/qr.js                generador de códigos QR
 js/ui.js                íconos, componentes y formularios
 js/publico.js           portada, servicios, ingreso, verificación, ayuda y búsqueda
@@ -48,7 +51,13 @@ assets/img/             imágenes
 
 Los cambios se guardan en el navegador. El menú del usuario tiene **Restablecer datos**.
 
+## Documentos y Verificador de Credenciales
+
+El QR de un documento nuevo lleva su código y un sello, para que el verificador lo compruebe desde otro dispositivo sin compartir datos. Si se cambia el código, la fecha o el tipo, el sello deja de coincidir. La dirección del verificador está en `verificador`, en `data/portal-data.js`. Si agregas un trámite que entregue documento, súmalo a `DOCUMENTOS` en `js/sello.js` y copia ese archivo al verificador.
+
 ## Pendiente para una versión real
+
+- Firmar los documentos en el servidor de la universidad. Aquí la clave del sello es visible en el sitio.
 
 - Reemplazar el escudo (`escudo()` en `js/ui.js`), que es una versión simplificada, por el archivo oficial.
 - Reemplazar la foto de portada, recortada del mockup, por una en alta resolución.

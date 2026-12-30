@@ -68,7 +68,7 @@ PANT.verificar = ([codigo = '']) => {
       const v = Api.vigencia(c);
       r = `<section class="tarjeta resultado ${v === 'Vigente' ? 'bien' : v === 'Vencida' ? 'medio' : 'mal'}">${ico(v === 'Vigente' ? 'escudo' : 'alerta', 44)}
         <h2>${v === 'Vigente' ? 'Documento auténtico y vigente' : v === 'Vencida' ? 'Documento auténtico, pero vencido' : 'Documento revocado'}</h2>${c.motivo ? `<p>${esc(c.motivo)}</p>` : ''}
-        <dl class="ficha"><div><dt>Documento</dt><dd>${c.tipo}: ${esc(c.nombre)}</dd></div><div><dt>Titular</dt><dd>${esc(Api.persona(c.persona).nombre)}</dd></div><div><dt>Emitido</dt><dd>${fecha(c.emitida)}</dd></div><div><dt>Vence</dt><dd>${c.vence ? fecha(c.vence) : 'Sin vencimiento'}</dd></div><div><dt>Código</dt><dd>${c.codigo}</dd></div></dl></section>`;
+        <dl class="ficha"><div><dt>Documento</dt><dd>${c.tipo}: ${esc(c.nombre)}</dd></div><div><dt>Titular</dt><dd>${esc(Api.persona(c.persona).nombre)}</dd></div><div><dt>Emitido</dt><dd>${fecha(c.emitida)}</dd></div><div><dt>Vence</dt><dd>${c.vence ? fecha(c.vence) : 'Sin vencimiento'}</dd></div><div><dt>Código</dt><dd>${c.codigo}</dd></div></dl>${abrirVerificador(c.codigo)}</section>`;
     }
   }
   return titulo('Verificar una credencial', 'Escribe el código que aparece junto al QR del documento.') +

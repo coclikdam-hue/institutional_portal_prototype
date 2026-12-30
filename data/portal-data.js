@@ -231,6 +231,15 @@ const DATOS = {
     { codigo: 'UC-CER-2025-0500', persona: 'administrativo', tipo: 'Certificado', nombre: 'Certificado laboral', emitida: '2025-02-10', vence: '', color: 'verde', rea: '', estado: 'revocada', motivo: 'Reemplazado por una versión posterior.' }
   ],
 
+  /* Verificador de Credenciales, al que llevan los QR, y códigos con los que el titular autoriza ver sus datos.
+     Los de los documentos nuevos los calcula js/sello.js. */
+  verificador: 'https://coclikdam-hue.github.io/credential_verifier_prototype/',
+  autorizaciones: {
+    'UC-CAR-0187': '187035', 'UC-CAR-0042': '420196', 'UC-CAR-0311': '311407', 'UC-CAR-0108': '108742', 'UC-DIP-2023-0311': '311952',
+    'UC-MIC-2025-0744': '744380', 'UC-CER-2026-0932': '932516', 'UC-INS-2026-0418': '418207', 'UC-MIC-2026-0290': '290664', 'UC-INS-2024-0105': '105873',
+    'UC-MIC-2026-0115': '115498', 'UC-INS-2025-0033': '330271', 'UC-CER-2025-0500': '500629'
+  },
+
   notificaciones: [
     { id: 1, persona: 'estudiante', texto: 'La segunda cuota de tu matrícula vence el 20 de oct.', ruta: 'pago/PAG-301', leida: false },
     { id: 2, persona: 'estudiante', texto: 'Tu certificado de estudios fue aprobado. Falta el pago.', ruta: 'tramite/SOL-1041', leida: false },
