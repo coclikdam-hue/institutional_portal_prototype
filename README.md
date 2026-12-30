@@ -69,6 +69,7 @@ Este prototipo se conecta con los otros tres (Centro de Control, Portal Instituc
 
 Los módulos que MEDIT desactiva dejan de aparecer: Pagos (financiero), Nómina y sus trámites (talento), Matrícula (admisiones), Certificados y Grados (servicios-academicos) y CMA 3.0 (cma3). El administrativo revoca credenciales en **Emitidas** y el verificador las muestra revocadas. Ingresos, trámites, pagos y credenciales quedan en la auditoría de MEDIT. El atajo `#/como/<perfil>/<ruta>` entra con un perfil de demostración.
 
+- **Menú común.** La franja superior lleva a las otras plataformas. Se esconde al bajar o con su flecha, y vuelve con la pestaña que queda arriba.
 - **Sigue funcionando solo.** Sin datos de los otros sitios, todos los módulos se consideran activos.
 - **Alcance.** Los sitios comparten datos en el mismo navegador. Lo que se cambia en un computador no se ve en otro dispositivo; en la versión real lo resuelve el API del ecosistema.
 - **Probarlo en el computador.** Deja las cuatro carpetas juntas, ejecuta `python -m http.server 8090` en la carpeta que las contiene y abre `http://localhost:8090/prototipo-medit/#ecosistema`.
