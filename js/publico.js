@@ -17,7 +17,7 @@ PANT.portada = () => `
         ${ico('buscar')}<input name="q" type="search" placeholder="¿Qué necesitas hacer hoy?" aria-label="¿Qué necesitas hacer hoy?" autocomplete="off">
         <button class="btn pri">Buscar</button>
       </form>
-      <p class="populares">Trámites populares: <a class="chip" href="#/buscar/matrícula">Matrícula</a> <a class="chip" href="#/buscar/certificados">Certificados</a> <a class="chip" href="#/buscar/recibos">Recibos</a></p>
+      <p class="populares">Trámites populares: ${[['admisiones', 'matrícula', 'Matrícula'], ['servicios-academicos', 'certificados', 'Certificados'], ['financiero', 'recibos', 'Recibos']].filter(x => Api.activo(x[0])).map(([, q, t]) => `<a class="chip" href="#/buscar/${q}">${t}</a>`).join(' ')}</p>
     </div>
     <div class="heroe-foto"><i class="puntos a"></i><i class="puntos b"></i>
       <svg class="arcos" viewBox="0 0 500 320" aria-hidden="true"><path fill="#b4d68a" d="M22 108C36 46 74 12 126 6 80 22 44 56 22 108z"/><path fill="#e5c25a" d="M376 308c54-8 90-46 100-104-2 66-42 104-100 104z"/><path fill="#9ccb6c" d="M470 66c0-22 10-34 28-38 0 24-8 36-28 38zM478 78c10 0 14 5 15 16-10-1-15-6-15-16zM6 286c0-20 9-32 28-36-1 22-9 33-28 36zM10 218c12 1 17 6 18 17-12-1-17-6-18-17z"/><path fill="#ecc66c" d="M473 72c8-5 16-5 24 0-8 6-16 6-24 0zM0 243c8-5 16-5 24 0-8 6-16 6-24 0z"/></svg>
@@ -26,14 +26,17 @@ PANT.portada = () => `
   </section>
   <section class="perfiles" aria-label="Elige tu perfil">${PERFILES.map(([id, i, t, m]) => `<a class="perfil" href="#/ingresar/${id}">${ico(i, 40)}<span><strong>${t}</strong><small>${m}</small></span>${ico('flecha')}</a>`).join('')}</section>
   <h2 class="seccion">Lo más consultado</h2>
-  <nav class="consultado" aria-label="Lo más consultado">${[['matricula', 'Matrícula', 'tramite/nuevo/matricula'], ['pagos', 'Pagos', 'pagos'], ['certificado', 'Certificados', 'buscar/certificados'], ['calendario', 'Horario', 'aprendizaje/horario'], ['biblioteca', 'Biblioteca', 'buscar/biblioteca']]
-    .map(([i, t, r]) => `<a href="#/${r}"><span>${ico(i, 38)}</span>${t}</a>`).join('')}</nav>`;
+  <nav class="consultado" aria-label="Lo más consultado">${[['matricula', 'Matrícula', 'tramite/nuevo/matricula', 'admisiones'], ['pagos', 'Pagos', 'pagos', 'financiero'], ['certificado', 'Certificados', 'buscar/certificados', 'servicios-academicos'], ['calendario', 'Horario', 'aprendizaje/horario'], ['biblioteca', 'Biblioteca', 'buscar/biblioteca']]
+    .filter(x => !x[3] || Api.activo(x[3])).map(([i, t, r]) => `<a href="#/${r}"><span>${ico(i, 38)}</span>${t}</a>`).join('')}</nav>`;
 
-const tarjetaServicio = s => `<article class="tarjeta servicio">${icoCaja(s.icono)}<h3>${esc(s.nombre)}</h3><p>${esc(s.texto)}</p>${s.externo
+/* CMA 3.0 abre con el perfil que corresponde a quien entra desde el portal */
+const urlCma = (hash = '#/inicio') => Ecosistema.url('cma', `${hash}?perfil=${Api.sesion()?.id === 'administrativo' ? 'AdministradorGeneral' : 'GestorConocimiento'}`);
+const abrirCma = (texto, clase = 'sec', hash) => `<a class="btn ${clase}" href="${esc(urlCma(hash))}">${texto}</a>`;
+const tarjetaServicio = s => `<article class="tarjeta servicio">${icoCaja(s.icono)}<h3>${esc(s.nombre)}</h3><p>${esc(s.texto)}</p>${s.modulo === 'cma3' ? abrirCma('Abrir') : s.externo
   ? `<button class="btn sec" data-acc="externo" data-v="${esc(s.nombre)}">Abrir</button>` : boton('Abrir', s.ruta, 'sec')}</article>`;
 
 PANT.servicios = ([filtro = '']) => {
-  const l = DATOS.servicios.filter(s => !filtro || s.perfiles.includes(filtro));
+  const l = Api.servicios().filter(s => !filtro || s.perfiles.includes(filtro));
   return titulo('Servicios', 'Todo lo que la universidad pone a tu alcance.') +
     `<nav class="filtros" aria-label="Filtrar por perfil">${[['', 'Todos'], ...['estudiante', 'profesor', 'exalumno', 'administrativo'].map(x => [x, nombrePerfil(x)])]
       .map(([v, t]) => `<a href="#/servicios${v && '/' + v}" ${v === filtro ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</nav><div class="rejilla">${l.map(tarjetaServicio).join('')}</div>`;
@@ -94,7 +97,7 @@ function buscar(q) {
   if (!pal.length) return [];
   const l = [
     ...Api.tramites().map(t => ({ t: t.nombre, sub: 'Trámite · ' + t.categoria, icono: t.icono, ruta: 'tramite/nuevo/' + t.id, x: t.claves + ' ' + t.descripcion })),
-    ...DATOS.servicios.filter(v => !s || v.perfiles.includes(s.id)).map(v => ({ t: v.nombre, sub: 'Servicio', icono: v.icono, ruta: v.ruta, externo: v.externo, x: v.claves + ' ' + v.texto })),
+    ...Api.servicios().filter(v => !s || v.perfiles.includes(s.id)).map(v => ({ t: v.nombre, sub: 'Servicio', icono: v.icono, ruta: v.ruta, externo: v.externo, cma: v.modulo === 'cma3', x: v.claves + ' ' + v.texto })),
     ...(s ? DATOS.directorio.map(p => ({ t: p.nombre, sub: `Persona · ${p.cargo}, ${p.sede}`, icono: 'persona', correo: p.correo, x: '' })) : []),
     ...(s?.id === 'estudiante' ? DATOS.espacios.map(e => ({ t: e.nombre, sub: `Campo ${DATOS.camposTipo[e.tipo].nombre.toLowerCase()} · ${e.gestor}`, icono: 'libro', ruta: 'aprendizaje/' + e.id, x: '' })) : [])
   ];
@@ -103,7 +106,7 @@ function buscar(q) {
 PANT.buscar = ([q = '']) => {
   const l = buscar(q);
   return titulo('Resultados', `${l.length} ${l.length === 1 ? 'resultado' : 'resultados'} para «${q}»`) + (l.length ? `<ul class="lista tarjeta">${l.map(r => fila(r.icono, r.t, `<small>${esc(r.sub)}</small>`,
-    r.correo ? `<small>${r.correo}</small>` : r.externo ? `<button class="btn sec" data-acc="externo" data-v="${esc(r.t)}">Abrir</button>` : boton('Abrir', r.ruta, 'sec'))).join('')}</ul>`
+    r.correo ? `<small>${r.correo}</small>` : r.cma ? abrirCma('Abrir') : r.externo ? `<button class="btn sec" data-acc="externo" data-v="${esc(r.t)}">Abrir</button>` : boton('Abrir', r.ruta, 'sec'))).join('')}</ul>`
     : tarjeta('', vacio('No encontramos nada con esas palabras. Prueba con «certificado», «pago» o «biblioteca».', boton('Ver servicios', 'servicios', 'sec'))));
 };
 FORM.buscar = d => { if (d.q.trim()) ir('buscar/' + encodeURIComponent(d.q.trim())); };

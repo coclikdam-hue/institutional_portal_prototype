@@ -17,7 +17,8 @@ PANT.tramite = ([id, cual]) => {
   const t = Api.tramite(s.tramite), yo = Api.sesion(), dueno = s.persona === yo.id, admin = yo.id === 'administrativo';
   const pasos = ['Solicitud', 'Revisión', ...(t.valor ? ['Pago'] : []), 'Entrega'];
   const act = s.estado === 'completado' ? 9 : { revision: 1, devuelto: 1, pago: 2 }[s.estado];
-  const principal = s.estado === 'pago' && dueno ? tarjeta('Resumen del pago', `<p><b>Concepto:</b> ${t.nombre}</p><p><b>Valor:</b> ${pesos(t.valor)}</p>${boton('Pagar en línea', 'pago/' + s.pago, 'pri total')}<p class="nota centro">${ico('candado', 18)} Pago seguro</p>`)
+  const principal = s.estado === 'pago' && dueno && !Api.activo('financiero') ? tarjeta('Pago en pausa', '<p>Los pagos en línea no están disponibles en este momento. Tu solicitud queda guardada y podrás pagar cuando se reactiven.</p>')
+    : s.estado === 'pago' && dueno ? tarjeta('Resumen del pago', `<p><b>Concepto:</b> ${t.nombre}</p><p><b>Valor:</b> ${pesos(t.valor)}</p>${boton('Pagar en línea', 'pago/' + s.pago, 'pri total')}<p class="nota centro">${ico('candado', 18)} Pago seguro</p>`)
     : s.estado === 'completado' ? tarjeta('Tu trámite finalizó', `<p>${s.credencial ? 'El documento está listo. Cualquier persona puede confirmar su autenticidad con el código QR.' : `${t.entrega}: disponible.`}</p>${s.credencial ? boton('Ver documento', (dueno ? 'documento/' : 'verificar/') + s.credencial, 'pri total') : ''}`)
     : s.estado === 'devuelto' && dueno ? tarjeta('Corrige tu solicitud', `<p class="obs"><b>Observación:</b> ${esc(s.observacion)}</p><form class="forma una" data-form="reenviar" data-id="${s.id}">${campo('detalle', 'Detalle de la solicitud', s.detalle, { area: true })}<button class="btn pri">Reenviar solicitud</button></form>`)
     : s.estado === 'revision' && admin ? tarjeta('Revisar solicitud', dueno ? '<p>No puedes aprobar tu propia solicitud. La revisará otra persona de la oficina.</p>' : `<p><b>Detalle:</b> ${esc(s.detalle)}</p><form class="forma una" data-form="devolver" data-id="${s.id}">${campo('observacion', 'Observación para devolver', '', { area: true, filas: 2 })}<div class="acciones"><button type="button" class="btn pri" data-acc="aprobar" data-v="${s.id}">Aprobar</button><button class="btn sec">Devolver</button></div></form>`)
@@ -35,6 +36,7 @@ const miniDoc = () => `<div class="mini-doc" aria-hidden="true">${escudo()}<i></
 function tramiteNuevo(id) {
   const t = Api.tramite(id), p = Api.sesion(); if (!t) return PANT.noEncontrada();
   if (!t.perfiles.includes(p.id)) return titulo(t.nombre) + tarjeta('', vacio(`Este trámite es para ${t.perfiles.map(x => nombrePerfil(x).toLowerCase()).join(' y ')}.`, boton('Ver mis trámites', 'tramites', 'sec')));
+  if (!Api.tramites().includes(t)) return PANT.noDisponible(t.nombre);
   const abierta = Api.solicitudes().find(s => s.tramite === id && s.estado !== 'completado');
   return migas(['Inicio', 'inicio'], ['Trámites', 'tramites'], [t.nombre]) + titulo(t.nombre, t.descripcion) +
     `<div class="dos ancha">${tarjeta('Tu solicitud', abierta ? `<p>Ya tienes una solicitud abierta de este trámite.</p>${boton('Ver solicitud ' + abierta.id, 'tramite/' + abierta.id)}` : `<dl class="ficha"><div><dt>Solicitante</dt><dd>${esc(p.nombre)}</dd></div><div><dt>Documento</dt><dd>${p.documento}</dd></div><div><dt>Programa</dt><dd>${p.programa}</dd></div><div><dt>Correo</dt><dd>${esc(p.correo)}</dd></div></dl>
@@ -55,10 +57,13 @@ PANT.solicitudes = ([f = 'revision']) => {
 };
 
 /* Pagos */
+const tarjetaNomina = l => tarjeta('Nómina', `<ul class="lista">${l.map((n, i) => fila('nomina', n.mes, `<small>Pagada el ${fecha(n.fecha)}</small><strong class="valor">${pesos(n.devengado - n.deducciones)}</strong>`, `<button class="btn sec" data-acc="nomina" data-v="${i}">Ver desprendible</button>`)).join('')}</ul>`);
 PANT.pagos = () => {
-  const l = Api.pagos(), pend = l.filter(p => p.estado === 'pendiente'), hechos = l.filter(p => p.estado === 'pagado'), nom = Api.nomina();
+  const conPagos = Api.activo('financiero'), nomina = Api.nomina();
+  if (!conPagos) return nomina.length ? titulo('Nómina', 'Tus desprendibles de pago.') + tarjetaNomina(nomina) : PANT.noDisponible('Pagos');
+  const l = Api.pagos(), pend = l.filter(p => p.estado === 'pendiente'), hechos = l.filter(p => p.estado === 'pagado'), nom = nomina;
   return titulo('Pagos', nom.length ? 'Tu nómina, tus pagos y tus comprobantes.' : 'Paga en línea y guarda tus comprobantes.') +
-    (nom.length ? tarjeta('Nómina', `<ul class="lista">${nom.map((n, i) => fila('nomina', n.mes, `<small>Pagada el ${fecha(n.fecha)}</small><strong class="valor">${pesos(n.devengado - n.deducciones)}</strong>`, `<button class="btn sec" data-acc="nomina" data-v="${i}">Ver desprendible</button>`)).join('')}</ul>`) : '') +
+    (nom.length ? tarjetaNomina(nom) : '') +
     tarjeta('Por pagar', pend.length ? `<ul class="lista">${pend.map(p => fila('recibo', p.concepto, `<small>Vence el ${fecha(p.vence)}</small><strong class="valor">${pesos(p.valor)}</strong>${Api.dias(p.vence) <= 7 ? chip('Vence pronto') : ''}`, boton('Pagar', 'pago/' + p.id))).join('')}</ul>` : vacio('No tienes pagos pendientes.')) +
     tarjeta('Pagos realizados', hechos.length ? `<ul class="lista">${hechos.map(p => fila('pagos', p.concepto, `<small>${fecha(p.fecha)} · ${p.medio}</small><strong class="valor">${pesos(p.valor)}</strong>`, boton('Comprobante', 'comprobante/' + p.id, 'sec'))).join('')}</ul>` : vacio('Aquí verás tus comprobantes.'));
 };
@@ -66,6 +71,7 @@ ACC.nomina = el => { const n = Api.nomina()[el.dataset.v]; modal('Desprendible �
 
 PANT.pago = ([id]) => {
   const p = Api.pago(id); if (!p) return PANT.noEncontrada();
+  if (p.estado !== 'pagado' && !Api.activo('financiero')) return PANT.noDisponible('Pagar en línea');
   if (p.estado === 'pagado') { const s = p.solicitud && Api.solicitud(p.solicitud);
     return migas(['Inicio', 'inicio'], ['Pagos', 'pagos'], ['Pago recibido']) + `<section class="tarjeta resultado bien">${ico('escudo', 44)}<h1 tabindex="-1">Pago recibido</h1><p>${esc(p.concepto)}</p><p class="total-valor">${pesos(p.valor)}</p><div class="acciones centro">${s?.credencial ? boton('Ver documento', 'documento/' + s.credencial) : ''}${boton('Ver comprobante', 'comprobante/' + id, s?.credencial ? 'sec' : 'pri')}${boton('Volver al inicio', 'inicio', 'sec')}</div></section>`; }
   return migas(['Inicio', 'inicio'], ['Pagos', 'pagos'], [p.concepto]) + titulo('Pagar en línea') + `<div class="dos ancha">${tarjeta('Elige cómo pagar', `<form data-form="pagar" data-id="${id}"><div class="medios">${[['PSE', 'Débito desde tu cuenta de ahorros o corriente'], ['Tarjeta', 'Crédito o débito'], ['Punto autorizado', 'Genera el recibo y paga en efectivo']].map(([m, t], i) => `<label><input type="radio" name="medio" value="${m}" ${i ? '' : 'checked'}><span><strong>${m}</strong><small>${t}</small></span></label>`).join('')}</div><button class="btn pri total">Pagar ${pesos(p.valor)}</button><p class="nota centro">${ico('candado', 18)} Pago simulado: no se piden ni se guardan datos bancarios.</p></form>`)}

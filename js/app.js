@@ -4,11 +4,16 @@ const NAV_PUBLICA = [['', 'inicio', 'Inicio'], ['servicios', 'servicios', 'Servi
 const NAV = {
   estudiante: [['inicio', 'inicio', 'Inicio'], ['aprendizaje', 'aprendizaje', 'Mi aprendizaje'], ['tramites', 'tramites', 'Trámites'], ['pagos', 'pagos', 'Pagos'], ['credenciales', 'credencial', 'Credenciales'], ['ayuda', 'ayuda', 'Ayuda']],
   exalumno: [['inicio', 'inicio', 'Inicio'], ['aprendizaje', 'exalumno', 'Mi trayectoria'], ['tramites', 'tramites', 'Trámites'], ['oportunidades', 'maletin', 'Oportunidades'], ['pagos', 'pagos', 'Pagos'], ['credenciales', 'credencial', 'Credenciales'], ['ayuda', 'ayuda', 'Ayuda']],
-  administrativo: [['inicio', 'inicio', 'Inicio'], ['solicitudes', 'lista', 'Solicitudes'], ['tramites', 'tramites', 'Trámites'], ['pagos', 'pagos', 'Pagos'], ['credenciales', 'credencial', 'Credenciales'], ['ayuda', 'ayuda', 'Ayuda']]
+  administrativo: [['inicio', 'inicio', 'Inicio'], ['solicitudes', 'lista', 'Solicitudes'], ['emitidas', 'escudo', 'Emitidas'], ['tramites', 'tramites', 'Trámites'], ['pagos', 'pagos', 'Pagos'], ['credenciales', 'credencial', 'Credenciales'], ['ayuda', 'ayuda', 'Ayuda']]
 };
 NAV.profesor = NAV.estudiante;
 const PUBLICAS = ['', 'portada', 'servicios', 'tramites', 'vida', 'ayuda', 'ingresar', 'verificar', 'buscar'];
 const SECCION = { tramite: 'tramites', pago: 'pagos', comprobante: 'pagos', credencial: 'credenciales', documento: 'credenciales' };
+
+/* Lo que MEDIT desactiva deja de aparecer. Con Pagos inactivo, quien tiene nómina conserva solo esa entrada. */
+const navDe = id => NAV[id].flatMap(x => x[0] !== 'pagos' || Api.activo('financiero') ? [x] : Api.nomina().length ? [['pagos', 'nomina', 'Nómina']] : []);
+PANT.noDisponible = (t, texto = 'Este servicio no está disponible en este momento. La universidad lo puede activar de nuevo cuando quiera.') => titulo(t) + tarjeta('', vacio(texto, boton('Ir al inicio', Api.sesion() ? 'inicio' : '', 'sec')));
+const suspendido = () => titulo('Portal en pausa') + tarjeta('', vacio('La universidad suspendió temporalmente el ingreso al portal. Tus datos están a salvo y las credenciales se pueden seguir verificando.', boton('Verificar una credencial', 'verificar')));
 
 PANT.noEncontrada = () => titulo('No encontramos esta página') + tarjeta('', vacio('Puede que el enlace haya cambiado o que no corresponda a tu perfil.', boton('Ir al inicio', Api.sesion() ? 'inicio' : '', 'sec')));
 
@@ -18,18 +23,22 @@ const enlaces = (l, act) => l.map(([r, i, t]) => `<a href="#/${r}" ${r === act ?
 
 const cascaraPublica = (c, act) => `<header class="cab publica"><div class="ancho-max">${marca('')}<nav aria-label="Principal"><a href="#/servicios">Servicios</a><a href="#/tramites">Trámites</a><a href="#/vida">Vida universitaria</a><a href="#/ayuda">Ayuda</a></nav><a class="btn pri" href="#/ingresar">${ico('persona', 20)} Ingresar</a></div></header>
   <main id="contenido" class="ancho-max publico">${c}</main>
-  <footer class="pie"><div class="ancho-max"><span>www.ucundinamarca.edu.co</span><a href="#/verificar">Verificar una credencial</a><span>Vigilada MinEducación</span></div></footer><nav class="nav-movil" aria-label="Navegación">${enlaces(NAV_PUBLICA, act)}</nav>`;
+  <footer class="pie"><div class="ancho-max"><span>www.ucundinamarca.edu.co</span><a href="#/verificar">Verificar una credencial</a><a href="${esc(Ecosistema.url('medit'))}">Ecosistema MEDIT</a><span>Vigilada MinEducación</span></div></footer><nav class="nav-movil" aria-label="Navegación">${enlaces(NAV_PUBLICA, act)}</nav>`;
 
 function cascara(c, act) {
-  const p = Api.sesion(), n = Api.notificaciones(), sin = n.filter(x => !x.leida).length, nav = NAV[p.id];
+  const p = Api.sesion(), n = Api.notificaciones(), sin = n.filter(x => !x.leida).length, nav = navDe(p.id);
   return `<header class="cab">${marca('inicio')}<form class="buscador" data-form="buscar" role="search">${ico('buscar')}<input name="q" type="search" placeholder="Buscar servicios, trámites o personas" aria-label="Buscar servicios, trámites o personas" autocomplete="off"><div class="sugerencias" hidden></div></form>
   <div class="cuenta"><details class="menu"><summary aria-label="Notificaciones${sin ? `, ${sin} sin leer` : ''}">${ico('campana')}${sin ? '<i class="punto"></i>' : ''}</summary><div class="caja"><h2>Notificaciones</h2>${n.length ? n.slice(0, 6).map(x => `<a href="#/${x.ruta}" data-acc="leer" data-v="${x.id}" class="${x.leida ? '' : 'nueva'}">${esc(x.texto)}</a>`).join('') : '<p>No tienes notificaciones.</p>'}${sin ? '<button class="enlace-btn" data-acc="leerTodas">Marcar todas como leídas</button>' : ''}</div></details>
-  <details class="menu usuario"><summary>${avatar(p.id, 42)}<span><strong>${esc(p.nombre)}</strong><small>${p.rol}</small></span>${ico('abajo', 18)}</summary><div class="caja"><p class="medit">${p.medit}</p><a href="#/perfil">${ico('persona', 20)}Mis datos</a>${nav.slice(4).map(([r, i, t]) => `<a href="#/${r}">${ico(i, 20)}${t}</a>`).join('')}<a href="#/servicios/${p.id}">${ico('servicios', 20)}Servicios</a><button data-acc="restablecer">${ico('lista', 20)}Restablecer datos</button><button data-acc="salir">${ico('salir', 20)}Cerrar sesión</button></div></details></div></header>
+  <details class="menu usuario"><summary>${avatar(p.id, 42)}<span><strong>${esc(p.nombre)}</strong><small>${p.rol}</small></span>${ico('abajo', 18)}</summary><div class="caja"><p class="medit">${p.medit}</p><a href="#/perfil">${ico('persona', 20)}Mis datos</a>${p.id === 'administrativo' ? `<a href="${esc(Ecosistema.url('medit'))}#resumen">${ico('servicios', 20)}MEDIT Centro de Control</a>` : ''}${nav.slice(4).map(([r, i, t]) => `<a href="#/${r}">${ico(i, 20)}${t}</a>`).join('')}<a href="#/servicios/${p.id}">${ico('servicios', 20)}Servicios</a><button data-acc="restablecer">${ico('lista', 20)}Restablecer datos</button><button data-acc="salir">${ico('salir', 20)}Cerrar sesión</button></div></details></div></header>
   <div class="cuerpo"><aside><nav aria-label="Principal">${enlaces(nav, act)}</nav>${escudo()}</aside><main id="contenido">${c}<p class="ilustrativo">Datos ilustrativos</p></main></div><nav class="nav-movil" aria-label="Navegación">${enlaces(nav.slice(0, 4), act)}</nav>`;
 }
 
 function pintar() {
-  const [r, a] = ruta(), s = Api.sesion();
+  const [r, a] = ruta();
+  /* #/como/<perfil>/<ruta>: atajo de la demostración para entrar con un perfil y llegar a una pantalla */
+  if (r === 'como' && Object.hasOwn(NAV, a[0])) { if (Api.sesion()?.id !== a[0]) Api.entrar(a[0]); location.replace('#/' + (a.slice(1).join('/') || 'inicio')); return; }
+  if (Ecosistema.suspendida() && r !== 'verificar') { document.getElementById('raiz').innerHTML = cascaraPublica(suspendido(), ''); document.body.className = 'web'; document.title = 'Portal en pausa · Universidad de Cundinamarca'; return; }
+  const s = Ecosistema.suspendida() ? null : Api.sesion();
   if (!s && !PUBLICAS.includes(r)) { if (r === 'inicio' || !PANT[r]) volverA = ''; else volverA = location.hash.replace(/^#\//, ''); location.replace('#/ingresar'); return; }
   if (s && (r === '' || r === 'ingresar')) { location.replace('#/inicio'); return; }
   const f = Object.hasOwn(PANT, r || 'portada') ? PANT[r || 'portada'] : PANT.noEncontrada, act = r === 'tramite' && s?.id === 'administrativo' && Api.solicitud(a[0]) && Api.solicitud(a[0]).persona !== s.id ? 'solicitudes' : SECCION[r] || r;
@@ -67,4 +76,11 @@ document.addEventListener('input', ev => {
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { document.querySelectorAll('details.menu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); document.querySelectorAll('.sugerencias').forEach(s => { s.hidden = true; }); } });
 addEventListener('hashchange', () => { document.getElementById('modal').close(); pintar(); enfocar(); });
 addEventListener('online', () => { const n = Api.sincronizar(); if (n) { aviso(`Conexión recuperada: ${n} ${n === 1 ? 'registro sincronizado' : 'registros sincronizados'}.`); pintar(); } });
+/* Otro sitio del ecosistema cambió algo: se actualiza sin interrumpir a quien está escribiendo */
+Ecosistema.alCambiar(que => {
+  if (que.every(q => q === 'auditoria')) return;
+  if (que.includes('portal') || que.includes('todo')) Api.recargar();
+  if (document.getElementById('modal').open || document.activeElement?.matches('input, textarea, select')) return;
+  const y = scrollY; pintar(); scrollTo(0, y);
+});
 pintar();

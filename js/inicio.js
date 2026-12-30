@@ -23,14 +23,14 @@ PANT.inicio = () => {
   const p = Api.sesion(), pend = Api.pendientes(), a = agenda(p.id);
   const cred = Api.credenciales().filter(c => Api.vigencia(c) === 'Vigente' && ['Insignia', 'Microcredencial', 'Diploma'].includes(c.tipo));
   const tarjetaCred = tarjeta('Mis credenciales', `<div class="mis-cred"><a href="#/credenciales" aria-label="Ver mis credenciales">${cred.slice(0, 2).map(c => insignia(c.color)).join('')}</a>${chip('Verificable')}<a class="mini-qr" href="#/credencial/${p.carne}">${QR.svg(enlaceVerificar(p.carne), 'Código QR de tu carné digital')}<small>Código QR único</small></a></div>`);
-  const servicios = l => tarjeta('Mis servicios', `<div class="mis-serv">${l.map(([i, t, r]) => r ? `<a href="#/${r}">${ico(i, 28)}${t}</a>` : `<button data-acc="externo" data-v="${t}">${ico(i, 28)}${t}</button>`).join('')}</div>`);
+  const servicios = l => tarjeta('Mis servicios', `<div class="mis-serv">${l.filter(x => !x[3] || Api.activo(x[3])).map(([i, t, r]) => r === 'cma' ? `<a href="${esc(urlCma())}">${ico(i, 28)}${t}</a>` : r ? `<a href="#/${r}">${ico(i, 28)}${t}</a>` : `<button data-acc="externo" data-v="${t}">${ico(i, 28)}${t}</button>`).join('')}</div>`);
   const campos = () => tarjeta('Mis campos de aprendizaje', `<a class="barras" href="#/aprendizaje" aria-label="Ver mis campos de aprendizaje">${avancePorCampo(p.id).map(([t, v]) => barra(DATOS.camposTipo[t].nombre, v, t === 'CAC')).join('')}</a>`);
   const lado = {
     estudiante: () => campos() + tarjetaCred,
-    profesor: () => campos() + servicios([['libro', 'CMA 3.0'], ['moodle', 'Moodle'], ['nomina', 'Nómina', 'pagos']]),
+    profesor: () => campos() + servicios([['libro', 'CMA 3.0', 'cma', 'cma3'], ['moodle', 'Moodle'], ['nomina', 'Nómina', 'pagos', 'talento']]),
     exalumno: () => tarjeta('Ofertas para ti', `<ul class="simple">${DATOS.ofertas.slice(0, 3).map(o => `<li><a href="#/oportunidades"><strong>${o.cargo}</strong><small>${o.empresa} · ${o.lugar}</small></a></li>`).join('')}</ul>`) + tarjetaCred,
     administrativo: () => { const s = Api.todasSolicitudes(), n = e => s.filter(x => x.estado === e).length;
-      return tarjeta('Solicitudes', `<div class="cifras">${[['Por revisar', n('revision')], ['En pago', n('pago')], ['Finalizadas', n('completado')]].map(([t, v]) => `<a href="#/solicitudes"><b>${v}</b><span>${t}</span></a>`).join('')}</div>`) + servicios([['nomina', 'Nómina', 'pagos'], ['libro', 'CMA 3.0'], ['escudo', 'Verificar', 'verificar']]); }
+      return tarjeta('Solicitudes', `<div class="cifras">${[['Por revisar', n('revision')], ['En pago', n('pago')], ['Finalizadas', n('completado')]].map(([t, v]) => `<a href="#/solicitudes"><b>${v}</b><span>${t}</span></a>`).join('')}</div>`) + servicios([['nomina', 'Nómina', 'pagos', 'talento'], ['libro', 'CMA 3.0', 'cma', 'cma3'], ['escudo', 'Verificar', 'verificar']]); }
   }[p.id]();
   return titulo('Hola, ' + p.corto, pend.length ? `Tienes ${pend.length} ${pend.length === 1 ? 'pendiente' : 'pendientes'} esta semana` : 'Estás al día esta semana', chip('Periodo ' + DATOS.periodo)) +
     tarjeta(a.t, `<ol class="agenda">${a.l.map(([h, i, t, r, d]) => `<li><a href="#/${r}" ${d ? `title="${esc(d)}"` : ''}><b>${h}</b>${ico(i, 40)}<span>${esc(t)}</span></a></li>`).join('')}</ol>`) +

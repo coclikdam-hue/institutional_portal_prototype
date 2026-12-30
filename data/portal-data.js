@@ -254,10 +254,10 @@ const DATOS = {
   servicios: [
     { nombre: 'Biblioteca y CGCA', icono: 'biblioteca', texto: 'Libros, bases de datos y recursos para tus campos de aprendizaje.', perfiles: ['estudiante', 'profesor', 'exalumno', 'administrativo'], externo: true, claves: 'libros recursos' },
     { nombre: 'Moodle', icono: 'moodle', texto: 'Actividades, entregas y valoración de tus experiencias.', perfiles: ['estudiante', 'profesor'], externo: true, claves: 'aula virtual entregas' },
-    { nombre: 'CMA 3.0', icono: 'libro', texto: 'Diseño y revisión del Plan de Aprendizaje Digital (PAD).', perfiles: ['profesor', 'administrativo'], externo: true, claves: 'cadi cai cac pad' },
+    { nombre: 'CMA 3.0', icono: 'libro', texto: 'Diseño y revisión del Plan de Aprendizaje Digital (PAD).', perfiles: ['profesor', 'administrativo'], modulo: 'cma3', claves: 'cadi cai cac pad' },
     { nombre: 'Horario', icono: 'calendario', texto: 'Tus encuentros, laboratorios y espacios de la semana.', perfiles: ['estudiante', 'profesor'], ruta: 'aprendizaje', claves: 'clases agenda' },
-    { nombre: 'Pagos en línea', icono: 'pagos', texto: 'Matrícula, certificados y servicios en un solo lugar.', perfiles: ['estudiante', 'profesor', 'exalumno', 'administrativo'], ruta: 'pagos', claves: 'recibos factura' },
-    { nombre: 'Nómina', icono: 'nomina', texto: 'Desprendibles de pago y certificados.', perfiles: ['profesor', 'administrativo'], ruta: 'pagos', claves: 'salario desprendible' },
+    { nombre: 'Pagos en línea', icono: 'pagos', texto: 'Matrícula, certificados y servicios en un solo lugar.', perfiles: ['estudiante', 'profesor', 'exalumno', 'administrativo'], ruta: 'pagos', modulo: 'financiero', claves: 'recibos factura' },
+    { nombre: 'Nómina', icono: 'nomina', texto: 'Desprendibles de pago y certificados.', perfiles: ['profesor', 'administrativo'], ruta: 'pagos', modulo: 'talento', claves: 'salario desprendible' },
     { nombre: 'Credenciales verificables', icono: 'credencial', texto: 'Insignias, microcredenciales y diplomas con código QR.', perfiles: ['estudiante', 'profesor', 'exalumno', 'administrativo'], ruta: 'credenciales', claves: 'insignias carne' },
     { nombre: 'Bolsa de empleo', icono: 'maletin', texto: 'Ofertas, eventos y formación para exalumnos.', perfiles: ['exalumno'], ruta: 'oportunidades', claves: 'trabajo empleo vacantes graduados' },
     { nombre: 'Verificar una credencial', icono: 'escudo', texto: 'Confirma la autenticidad de un documento. No necesitas ingresar.', perfiles: ['publico', 'estudiante', 'profesor', 'exalumno', 'administrativo'], ruta: 'verificar', claves: 'validar diploma qr empleador' }
